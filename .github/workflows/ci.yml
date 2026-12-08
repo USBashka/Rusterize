@@ -54,6 +54,13 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/target/web-tools/node_modules
           WEB_BROWSER: ${{ matrix.browser }}
+      - name: Start virtual audio output for Firefox
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci_output
+          pactl set-default-sink ci_output
       - name: Media, Worker, import/export and IndexedDB
         run: node scripts/check_web_media.mjs
         env:

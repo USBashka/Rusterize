@@ -125,12 +125,19 @@ struct Shared {
     clock: Instant,
 }
 impl Shared {
+    fn update_mode(&self, next_mode: impl Fn(u64) -> Option<u64>) {
+        let mut old = self.mode.load(Acquire);
+        while let Some(mode) = next_mode(old & 7) {
+            let new = (old & !7).wrapping_add(8) | mode;
+            match self.mode.compare_exchange_weak(old, new, AcqRel, Acquire) {
+                Ok(_) => break,
+                Err(current) => old = current,
+            }
+        }
+    }
+
     fn set_mode(&self, mode: u64) {
-        self.mode
-            .fetch_update(AcqRel, Acquire, |old| {
-                Some(((old & !7).wrapping_add(8)) | mode)
-            })
-            .ok();
+        self.update_mode(|_| Some(mode));
     }
 }
 #[derive(Default)]
@@ -150,12 +157,7 @@ pub(super) fn suspend_all() {
     VOICES.with(|voices| {
         voices.borrow_mut().retain(|voice| {
             if let Some(voice) = voice.upgrade() {
-                voice
-                    .mode
-                    .fetch_update(AcqRel, Acquire, |old| {
-                        (old & 7 == 1).then_some(((old & !7).wrapping_add(8)) | 4)
-                    })
-                    .ok();
+                voice.update_mode(|mode| (mode == 1).then_some(4));
                 true
             } else {
                 false
@@ -234,11 +236,7 @@ impl Player {
         self.state.seek.store(seconds.to_bits(), Relaxed);
         self.state.revision.fetch_add(1, Release);
         self.state
-            .mode
-            .fetch_update(AcqRel, Acquire, |old| {
-                Some(((old & !7).wrapping_add(8)) | if old & 7 == 3 { 2 } else { old & 7 })
-            })
-            .ok();
+            .update_mode(|mode| Some(if mode == 3 { 2 } else { mode }));
         Ok(())
     }
     pub fn set_volume(&mut self, volume: f32) -> Result<(), Error> {

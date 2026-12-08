@@ -70,15 +70,21 @@ try{
   });
   assert.ok(contract.duration>11.8&&contract.duration<12.3);assert.equal(contract.channels,1);
   assert.equal(contract.imageLength,8+256*256*4);assert.ok(contract.corrupt&&contract.traversal&&contract.limit&&contract.aborted&&contract.clocks);assert.deepEqual(contract.before,contract.after);
-  await page.locator('#audio-contract').click();await page.waitForTimeout(180);
-  const position=await page.evaluate(()=>{const b=window.mediaCommand(76,window.mediaPlayer);return new DataView(b.buffer).getFloat64(4,true);});assert.ok(position>0.05);
+  await page.locator('#audio-contract').click();
+  await page.waitForFunction(() => {
+    const snapshot = new DataView(window.mediaCommand(76, window.mediaPlayer).buffer);
+    return snapshot.getUint32(0, true) === 1 && snapshot.getFloat64(4, true) > 0.05;
+  }, undefined, {timeout: 10000});
   await page.evaluate(()=>window.mediaCommand(72,window.mediaPlayer));
   const paused=await page.evaluate(()=>new DataView(window.mediaCommand(76,window.mediaPlayer).buffer).getFloat64(4,true));
   await page.waitForTimeout(120);
   assert.equal(await page.evaluate(()=>new DataView(window.mediaCommand(76,window.mediaPlayer).buffer).getFloat64(4,true)),paused);
   const seek=await page.evaluate(()=>{const a=new Uint8Array(8);new DataView(a.buffer).setFloat64(0,11.8,true);window.mediaCommand(74,window.mediaPlayer,a);return new DataView(window.mediaCommand(76,window.mediaPlayer).buffer).getFloat64(4,true);});assert.ok(Math.abs(seek-11.8)<0.001);
-  await page.locator('#audio-contract').click();await page.waitForTimeout(700);
-  assert.equal(await page.evaluate(()=>new DataView(window.mediaCommand(76,window.mediaPlayer).buffer).getUint32(0,true)),3);
+  await page.locator('#audio-contract').click();
+  await page.waitForFunction(() => {
+    const snapshot = new DataView(window.mediaCommand(76, window.mediaPlayer).buffer);
+    return snapshot.getUint32(0, true) === 3;
+  }, undefined, {timeout: 10000});
   await page.evaluate(()=>{window.mediaCommand(71,window.mediaPlayer);window.mediaTest.interrupt();});
   assert.equal(await page.evaluate(()=>new DataView(window.mediaCommand(76,window.mediaPlayer).buffer).getUint32(0,true)),4);
   await page.evaluate(()=>{window.mediaTest.destroy();window.rusterize.destroy();});

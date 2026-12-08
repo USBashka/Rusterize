@@ -1,5 +1,11 @@
 # Rusterize
 
+![Rust](https://img.shields.io/badge/Rust-854128?logo=rust&logoColor=white)
+![Direct2D](https://img.shields.io/badge/Direct2D-0078D4)
+![Android Canvas](https://img.shields.io/badge/Android_Canvas-267346?logo=android&logoColor=white)
+![GTK 4](https://img.shields.io/badge/GTK_4-45682D?logo=gtk&logoColor=white)
+![AppKit](https://img.shields.io/badge/AppKit-424A54?logo=apple&logoColor=white)
+![WebAssembly](https://img.shields.io/badge/WebAssembly-5244AD?logo=webassembly&logoColor=white)
 [![CI](https://github.com/USBashka/Rusterize/actions/workflows/ci.yml/badge.svg)](https://github.com/USBashka/Rusterize/actions/workflows/ci.yml)
 
 [Попробовать в браузере](https://usbashka.github.io/Rusterize/) · [usbashka.ru/rusterize](https://usbashka.ru/rusterize) · [Исходный код страницы](examples/website)
