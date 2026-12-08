@@ -9,7 +9,8 @@ let savedTheme;
 try { savedTheme = localStorage.getItem('rusterize.theme'); } catch { /* Storage is optional. */ }
 let dark = savedTheme ? savedTheme === 'dark' : systemDark.matches;
 let paused = reduced.matches;
-let app, raf = 0, last = 0, elapsed = 0, noticeTimer, demoY = 0, startY = 0;
+const sections = ['demo', 'start', 'awesome-rusterize'].map(id => document.getElementById(id));
+let app, raf = 0, last = 0, elapsed = 0, noticeTimer, demoY = 0;
 let currentMode = 0;
 
 function theme() {
@@ -46,15 +47,17 @@ function layout() {
   const width = document.documentElement.clientWidth;
   const metric = (element, component) => app.callExport('app_layout', width, element, component);
   document.body.style.height = `${metric(100, 0)}px`;
-  demoY = metric(100, 1); startY = metric(100, 2);
-  document.querySelector('#demo').style.cssText = `position:absolute;top:${demoY}px;left:0;width:100%`;
-  document.querySelector('#start').style.cssText = `position:absolute;top:${startY}px;left:0;width:100%`;
+  const offsets = new Map(sections.map((section, i) => [section, metric(100, i + 1)]));
+  demoY = offsets.get(sections[0]);
+  for (const [section, y] of offsets) {
+    section.style.cssText = `position:absolute;top:${y}px;left:0;width:100%`;
+  }
   for (const element of controls) {
     const id = Number(element.dataset.control);
     const [x, y, w, h] = [0, 1, 2, 3].map(part => metric(id, part));
     element.hidden = w === 0;
     // Controls are rooted in the document; section anchors retain semantic grouping.
-    const parentOffset = element.closest('#demo') ? demoY : element.closest('#start') ? startY : 0;
+    const parentOffset = offsets.get(element.closest('section')) ?? 0;
     Object.assign(element.style, { left: `${x}px`, top: `${y - parentOffset}px`, width: `${w}px`, height: `${h}px` });
   }
   wake();
@@ -123,7 +126,7 @@ function fail(error) {
   app?.destroy();
   root.classList.remove('ready');
   document.body.style.height = '';
-  document.querySelectorAll('#demo, #start').forEach(el => el.removeAttribute('style'));
+  sections.forEach(el => el.removeAttribute('style'));
   controls.forEach(el => { el.removeAttribute('style'); el.hidden = false; });
   const loading = document.querySelector('#loading');
   loading.textContent = 'Демонстрация недоступна. Описание и исходный код — на странице.';
@@ -142,5 +145,5 @@ try {
   addEventListener('resize', layout);
   addEventListener('scroll', wake, { passive: true });
   document.addEventListener('visibilitychange', () => { last = 0; wake(); });
-  if (location.hash === '#demo' || location.hash === '#start') document.querySelector(location.hash).scrollIntoView();
+  sections.find(el => '#' + el.id === location.hash)?.scrollIntoView();
 } catch (error) { fail(error); }

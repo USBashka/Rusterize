@@ -8,7 +8,7 @@
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-5244AD?logo=webassembly&logoColor=white)
 [![CI](https://github.com/USBashka/Rusterize/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/USBashka/Rusterize/actions/workflows/ci.yml?query=branch%3Amain)
 
-[Попробовать в браузере](https://usbashka.github.io/Rusterize/) · [usbashka.ru/rusterize](https://usbashka.ru/rusterize) · [Исходный код страницы](examples/website)
+[Попробовать в браузере](https://usbashka.github.io/Rusterize/) · [usbashka.ru/rusterize](https://usbashka.ru/rusterize) · [Awesome-Rusterize](#awesome-rusterize) · [Исходный код страницы](examples/website)
 
 Rust-фреймворк для приложений с доступом к возможностям своей ОС. Один `Application` отвечает за состояние, ввод и рисунок; платформенная оболочка создаёт окно и исполняет команды.
 
@@ -30,6 +30,12 @@ Rust-фреймворк для приложений с доступом к во�
 | Windows: нативный Direct2D-кадр | Android: работающий пример в эмуляторе |
 | --- | --- |
 | <img src="docs/images/gallery-windows.png" width="640" alt="Галерея Rusterize на Direct2D"> | <img src="docs/images/gallery-android.png" width="220" alt="Галерея Rusterize в Android"> |
+
+## Awesome-Rusterize
+
+Приложения, созданные на Rusterize.
+
+- **[Muzer](https://github.com/USBashka/Muzer)** — плеер для Windows, который подбирает музыку из локальной коллекции по сходству звучания. В интерфейсе на Rusterize работают визуализатор, обложки и перетаскивание треков. [Скачать для Windows x64](https://github.com/USBashka/Muzer/releases/latest/download/Muzer-Windows-x64.zip)
 
 ## Запустить пример
 

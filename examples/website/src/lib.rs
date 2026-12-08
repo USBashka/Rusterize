@@ -70,6 +70,7 @@ struct Layout {
     demo: f32,
     panel: Rect,
     features: f32,
+    awesome: f32,
     start: f32,
     code: Rect,
     footer: f32,
@@ -89,7 +90,8 @@ impl Layout {
         let demo = platforms + if narrow { 214.0 } else { 150.0 };
         let panel = Rect::new(x, demo + 98.0, w, if narrow { 500.0 } else { 420.0 });
         let features = panel.y + panel.height + 38.0;
-        let start = features + if narrow { 388.0 } else { 234.0 };
+        let awesome = features + if narrow { 364.0 } else { 184.0 };
+        let start = awesome + if narrow { 260.0 } else { 248.0 };
         let code = if narrow {
             Rect::new(x, start + 144.0, w, 312.0)
         } else {
@@ -105,6 +107,7 @@ impl Layout {
             demo,
             panel,
             features,
+            awesome,
             start,
             code,
             footer,
@@ -113,7 +116,7 @@ impl Layout {
     fn control(&self, id: u32) -> Rect {
         let Self { x, w, panel: p, .. } = *self;
         match id {
-            0 if !self.narrow => Rect::new(x + w - 440.0, 24.0, 144.0, 44.0),
+            0 if !self.narrow => Rect::new(x + w - 492.0, 24.0, 116.0, 44.0),
             1 if !self.narrow => Rect::new(x + w - 292.0, 24.0, 146.0, 44.0),
             2 => Rect::new(x + w - 132.0, 24.0, 84.0, 44.0),
             3 => Rect::new(x + w - 40.0, 24.0, 40.0, 44.0),
@@ -165,6 +168,14 @@ impl Layout {
                 96.0,
                 40.0,
             ),
+            19 if self.narrow => Rect::new(x, 405.0, 84.0, 38.0),
+            19 => Rect::new(x + w - 376.0, 24.0, 84.0, 44.0),
+            20 => Rect::new(
+                x,
+                self.awesome + 57.0,
+                w,
+                if self.narrow { 146.0 } else { 102.0 },
+            ),
             _ => Rect::default(),
         }
     }
@@ -181,6 +192,7 @@ pub extern "C" fn app_layout(width: f32, element: u32, component: u32) -> f32 {
             0 => l.footer + 128.0,
             1 => l.demo - 24.0,
             2 => l.start - 48.0,
+            3 => l.awesome - 16.0,
             _ => 0.0,
         };
     }
@@ -197,6 +209,7 @@ pub extern "C" fn app_layout(width: f32, element: u32, component: u32) -> f32 {
 #[derive(Default)]
 pub struct App {
     text: HashMap<String, TextLayout>,
+    muzer: std::cell::OnceCell<Image>,
     renderer: Option<ShaderRenderer>,
     shader_failed: bool,
     drag: Option<u64>,
@@ -514,6 +527,7 @@ impl Application for App {
             centered(c, "Возможности", l.control(0), 13.0, muted);
             centered(c, "Документация ↗", l.control(1), 13.0, muted);
         }
+        centered(c, "Проекты", l.control(19), 13.0, muted);
         centered(c, "GitHub ↗", l.control(2), 13.0, ink);
         centered(c, if s.dark { "☼" } else { "◐" }, l.control(3), 23.0, ink);
         c.line((x, 86.0), (x + w, 86.0), border, 1.0);
@@ -679,6 +693,39 @@ impl Application for App {
             text(c, title, fx + 18.0, fy + 34.0, 17.0, ink, true);
             self.paragraph(c, body, Rect::new(fx, fy + 50.0, fw, 64.0), 13.0, muted);
         }
+        if l.awesome + 212.0 > s.scroll && l.awesome < s.scroll + v.size.height {
+            text(
+                c,
+                "Awesome-Rusterize",
+                x,
+                l.awesome + 32.0,
+                if l.narrow { 24.0 } else { 30.0 },
+                ink,
+                true,
+            );
+            let card = l.control(20);
+            outline(c, card, 12.0, border);
+            let icon = self.muzer.get_or_init(|| {
+                Image::rgba(48, 48, include_bytes!("../assets/muzer-48.rgba").to_vec()).unwrap()
+            });
+            let icon_y = card.y + if l.narrow { 14.0 } else { 26.0 };
+            c.image(icon, Rect::new(x + 16.0, icon_y, 48.0, 48.0), 1.0);
+            text(c, "Muzer", x + 80.0, card.y + 46.0, 23.0, ink, true);
+            text(c, "↗", x + w - 42.0, card.y + 45.0, 19.0, ink, false);
+            let inset = if l.narrow { 18.0 } else { 80.0 };
+            self.paragraph(
+                c,
+                "Плеер для Windows. Подбирает музыку из вашей коллекции по сходству звучания.",
+                Rect::new(
+                    x + inset,
+                    card.y + if l.narrow { 72.0 } else { 56.0 },
+                    w - inset - 25.0,
+                    62.0,
+                ),
+                if l.narrow { 14.0 } else { 15.0 },
+                muted,
+            );
+        }
         text(
             c,
             "От идеи",
@@ -781,7 +828,7 @@ mod tests {
         for width in [320.0, 360.0, 390.0, 759.0, 760.0, 1024.0, 1440.0, 2560.0] {
             let l = Layout::new(width);
             assert!(l.footer > l.code.y + l.code.height);
-            for id in 0..19 {
+            for id in 0..=20 {
                 let r = l.control(id);
                 assert!(r.x >= 0.0 && r.x + r.width <= width + 0.1, "{width}: {id}");
                 assert!(r.width >= 0.0 && r.height >= 0.0);

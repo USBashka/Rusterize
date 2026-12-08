@@ -38,6 +38,15 @@ try {
   let frames = await page.evaluate(() => window.rusterize.frameCount);
   await page.waitForTimeout(250);
   assert.equal(await page.evaluate(() => window.rusterize.frameCount), frames, 'Reduced motion must idle');
+  await page.getByRole('link', {name: 'Проекты', exact: true}).click();
+  assert.equal(new URL(page.url()).hash, '#awesome-rusterize');
+  const project = page.getByRole('link', {name: 'Muzer', exact: true});
+  assert.equal(await project.getAttribute('href'), 'https://github.com/USBashka/Muzer');
+  assert.ok(await project.evaluate(link => {
+    const r = link.getBoundingClientRect();
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === link;
+  }));
+  await page.screenshot({path: resolve(out, 'awesome-rusterize.png')});
   await page.locator('[data-control="4"]').click();
   await page.waitForTimeout(250);
   assert.ok(await page.evaluate(() => scrollY > 500));
@@ -111,12 +120,17 @@ try {
   await fallback.goto(url);
   assert.ok(await fallback.getByRole('heading', { level: 1 }).isVisible());
   assert.ok(await fallback.getByText('git clone', { exact: false }).isVisible());
+  assert.ok(await fallback.getByRole('heading', {name: 'Awesome-Rusterize'}).isVisible());
+  assert.ok(await fallback.getByRole('link', {name: 'Muzer', exact: true}).isVisible());
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   mobile.setDefaultTimeout(15000);
   mobile.on('pageerror', e => errors.push(e.message));
   mobile.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await mobile.goto(url);
   await mobile.waitForFunction(() => window.rusterize?.frameCount > 0);
+  await mobile.getByRole('link', {name: 'Проекты', exact: true}).tap();
+  await mobile.getByRole('link', {name: 'Muzer', exact: true}).tap({trial: true});
+  await mobile.screenshot({path: resolve(out, 'awesome-mobile.png')});
   await mobile.locator('[data-control="4"]').tap();
   assert.ok(await mobile.evaluate(() => scrollY > 500));
   await mobile.getByRole('tab', { name: 'WGSL', exact: true }).tap();
