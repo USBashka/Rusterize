@@ -210,7 +210,7 @@ final class RusterizeView: NSView {
         super.init(frame:frame); wantsLayer = false; nativeView = self
         #if RUSTERIZE_SHADERS
         gpuView = GPUCanvasView(frame:bounds); gpuView.owner = self
-        addSubview(gpuView,position:.below,relativeTo:nil)
+        addSubview(gpuView, positioned: .below, relativeTo: nil)
         #endif
     }
     required init?(coder: NSCoder) { fatalError("Use init(frame:)") }
