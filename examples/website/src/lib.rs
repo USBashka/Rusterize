@@ -91,7 +91,7 @@ impl Layout {
         let panel = Rect::new(x, demo + 98.0, w, if narrow { 500.0 } else { 420.0 });
         let features = panel.y + panel.height + 38.0;
         let awesome = features + if narrow { 364.0 } else { 184.0 };
-        let start = awesome + if narrow { 260.0 } else { 248.0 };
+        let start = awesome + if narrow { 422.0 } else { 364.0 };
         let code = if narrow {
             Rect::new(x, start + 144.0, w, 312.0)
         } else {
@@ -170,9 +170,9 @@ impl Layout {
             ),
             19 if self.narrow => Rect::new(x, 405.0, 84.0, 38.0),
             19 => Rect::new(x + w - 376.0, 24.0, 84.0, 44.0),
-            20 => Rect::new(
+            20 | 21 => Rect::new(
                 x,
-                self.awesome + 57.0,
+                self.awesome + 57.0 + (id - 20) as f32 * if self.narrow { 162.0 } else { 116.0 },
                 w,
                 if self.narrow { 146.0 } else { 102.0 },
             ),
@@ -210,6 +210,7 @@ pub extern "C" fn app_layout(width: f32, element: u32, component: u32) -> f32 {
 pub struct App {
     text: HashMap<String, TextLayout>,
     muzer: std::cell::OnceCell<Image>,
+    bitdeck: std::cell::OnceCell<Image>,
     renderer: Option<ShaderRenderer>,
     shader_failed: bool,
     drag: Option<u64>,
@@ -693,7 +694,7 @@ impl Application for App {
             text(c, title, fx + 18.0, fy + 34.0, 17.0, ink, true);
             self.paragraph(c, body, Rect::new(fx, fy + 50.0, fw, 64.0), 13.0, muted);
         }
-        if l.awesome + 212.0 > s.scroll && l.awesome < s.scroll + v.size.height {
+        if l.start > s.scroll && l.awesome < s.scroll + v.size.height {
             text(
                 c,
                 "Awesome-Rusterize",
@@ -703,19 +704,22 @@ impl Application for App {
                 ink,
                 true,
             );
-            let card = l.control(20);
+            for (id, name, description, data) in [
+                (20, "Muzer", "Плеер для Windows. Подбирает музыку из вашей коллекции по сходству звучания.", include_bytes!("../assets/muzer-48.rgba")),
+                (21, "Bitdeck", "Среда разработки Brainfuck для Windows. Пошаговый отладчик, лента памяти и пиксельная Unicode-консоль.", include_bytes!("../assets/bitdeck-48.rgba")),
+            ] {
+            let card = l.control(id);
             outline(c, card, 12.0, border);
-            let icon = self.muzer.get_or_init(|| {
-                Image::rgba(48, 48, include_bytes!("../assets/muzer-48.rgba").to_vec()).unwrap()
-            });
+            let cache = if id == 20 { &self.muzer } else { &self.bitdeck };
+            let icon = cache.get_or_init(|| Image::rgba(48, 48, data.to_vec()).unwrap());
             let icon_y = card.y + if l.narrow { 14.0 } else { 26.0 };
             c.image(icon, Rect::new(x + 16.0, icon_y, 48.0, 48.0), 1.0);
-            text(c, "Muzer", x + 80.0, card.y + 46.0, 23.0, ink, true);
+            text(c, name, x + 80.0, card.y + 46.0, 23.0, ink, true);
             text(c, "↗", x + w - 42.0, card.y + 45.0, 19.0, ink, false);
             let inset = if l.narrow { 18.0 } else { 80.0 };
             self.paragraph(
                 c,
-                "Плеер для Windows. Подбирает музыку из вашей коллекции по сходству звучания.",
+                description,
                 Rect::new(
                     x + inset,
                     card.y + if l.narrow { 72.0 } else { 56.0 },
@@ -725,6 +729,7 @@ impl Application for App {
                 if l.narrow { 14.0 } else { 15.0 },
                 muted,
             );
+            }
         }
         text(
             c,

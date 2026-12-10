@@ -46,6 +46,9 @@ try {
     const r = link.getBoundingClientRect();
     return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === link;
   }));
+  const bitdeck = page.getByRole('link', {name: 'Bitdeck', exact: true});
+  assert.equal(await bitdeck.getAttribute('href'), 'https://github.com/USBashka/Bitdeck');
+  await bitdeck.click({trial: true});
   await page.screenshot({path: resolve(out, 'awesome-rusterize.png')});
   await page.locator('[data-control="4"]').click();
   await page.waitForTimeout(250);
@@ -130,6 +133,7 @@ try {
   await mobile.waitForFunction(() => window.rusterize?.frameCount > 0);
   await mobile.getByRole('link', {name: 'Проекты', exact: true}).tap();
   await mobile.getByRole('link', {name: 'Muzer', exact: true}).tap({trial: true});
+  await mobile.getByRole('link', {name: 'Bitdeck', exact: true}).tap({trial: true});
   await mobile.screenshot({path: resolve(out, 'awesome-mobile.png')});
   await mobile.locator('[data-control="4"]').tap();
   assert.ok(await mobile.evaluate(() => scrollY > 500));

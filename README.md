@@ -36,6 +36,7 @@ Rust-фреймворк для приложений с доступом к во�
 Приложения, созданные на Rusterize.
 
 - **[Muzer](https://github.com/USBashka/Muzer)** — плеер для Windows, который подбирает музыку из локальной коллекции по сходству звучания. В интерфейсе на Rusterize работают визуализатор, обложки и перетаскивание треков. [Скачать для Windows x64](https://github.com/USBashka/Muzer/releases/latest/download/Muzer-Windows-x64.zip)
+- **[Bitdeck](https://github.com/USBashka/Bitdeck)** — среда разработки Brainfuck для Windows. Пошаговый отладчик показывает ленту памяти, а пиксельный экран 128 × 128 совмещает графику и Unicode-консоль. [Скачать для Windows x64](https://github.com/USBashka/Bitdeck/releases/latest/download/Bitdeck-Windows-x64.zip)
 
 ## Запустить пример
 
